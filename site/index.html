@@ -1,12 +1,709 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Bee Chat - Mobile AI chat powered by Nova" />
-    <meta name="impact-site-verification" value="f8d15b29-9a90-4f60-885d-78fd7df630fb" />
-    <title>Bee Chat</title>
-  </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="impact-site-verification" value="f8d15b29-9a90-4f60-885d-78fd7df630fb" />
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>EXAONE 문서 질문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6f4; --surface:#ffffff; --surface2:#f0efec; --line:#e2e0da; --line2:#d4d1c9;
+  --text:#161616; --muted:#6b6b66; --muted2:#8a8a84;
+  --accent:#a50034; --accent2:#7d0026; --accent-soft:#fdf0f3;
+  --ok:#137333; --ok-bg:#e6f4ea; --warn:#b3261e; --warn-bg:#fce8e6; --warn-line:#f2b8b5;
+  --amber:#7a4a00; --amber-bg:#fef7e0;
+  --radius:14px; --radius-s:10px;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131314; --surface:#1e1f20; --surface2:#28292a; --line:#333537; --line2:#444746;
+    --text:#e3e3e3; --muted:#9aa0a6; --muted2:#80868b;
+    --accent:#ff5c8a; --accent2:#ff8fab; --accent-soft:#2d1a22;
+    --ok:#81c995; --ok-bg:#1e2e22; --warn:#f28b82; --warn-bg:#3a2321; --warn-line:#5f2b27;
+    --amber:#fdd663; --amber-bg:#2e270f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 56px}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;padding:8px 0 18px}
+.top h1{font-size:28px;line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:800}
+.top h1 span{color:var(--accent)}
+.lede{margin:8px 0 0;color:var(--muted);font-size:15px;max-width:620px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#9aa0a6;flex:none}
+.dot.live{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
+.dot.off{background:var(--warn)}
+.hours{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;min-width:260px;box-shadow:var(--shadow)}
+.hours b{font-size:13px;letter-spacing:.02em}
+.hours p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.hours .time{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+
+/* Layout */
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.top h1{font-size:24px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:16px 18px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card-head h2{margin:0;font-size:16px;letter-spacing:-.02em}
+.card-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.step{width:28px;height:28px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.card-body{padding:16px 18px 18px}
+
+/* Dropzone */
+.drop{border:1.8px dashed var(--line2);border-radius:14px;background:var(--surface2);padding:22px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.drag{border-color:var(--accent);background:var(--accent-soft)}
+.drop strong{display:block;font-size:15px}
+.drop span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.drop .formats{margin-top:10px;font-size:12px;color:var(--muted2)}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{border-color:var(--line2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2)}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 11px;font-size:12.5px;min-height:32px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* File info */
+.fileinfo{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none}
+.fileinfo.show{display:block}
+.fileinfo.over{border-color:var(--warn-line);background:var(--warn-bg)}
+.fi-top{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.fi-icon{width:36px;height:36px;border-radius:9px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.03em;flex:none}
+.fi-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-sub{font-size:12px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr}
+.metric{padding:12px 14px;border-right:1px solid var(--line)}
+.metric:last-child{border-right:0}
+.metric label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.metric strong{display:block;font-size:17px;letter-spacing:-.02em;margin-top:2px}
+.metric small{font-size:12px;color:var(--muted)}
+@media(max-width:520px){.metrics{grid-template-columns:1fr}.metric{border-right:0;border-bottom:1px solid var(--line)}.metric:last-child{border-bottom:0}}
+.bar-wrap{padding:0 14px 14px}
+.bar-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.bar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--ok);width:0%;transition:width .25s}
+.bar i.mid{background:#e37400}
+.bar i.over{background:var(--warn)}
+
+.alert{display:none;border-radius:12px;padding:13px 14px;font-size:14px;line-height:1.55;margin-top:14px}
+.alert.show{display:block}
+.alert.error{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--text)}
+.alert.error strong{color:var(--warn)}
+.alert.info{background:var(--amber-bg);border:1px solid #f9ab78;color:var(--text)}
+textarea,input[type="text"],input[type="password"],input[type="url"],select{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:11px;padding:11px 12px;font:inherit;font-size:14px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{resize:vertical}
+#docText{min-height:210px;font-size:13.5px;line-height:1.65}
+#docText::placeholder{color:var(--muted2)}
+.field-label{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 7px;font-size:13px;font-weight:700}
+.field-label span{font-weight:400;color:var(--muted);font-size:12px}
+@media(max-width:520px){.field-label{display:block}.field-label span{display:block;margin-top:2px}}
+.hint{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.5}
+
+/* Question */
+.examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 11px;font-size:12.5px;cursor:pointer;min-height:32px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+#question{min-height:110px;font-size:15px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:520px){.controls{grid-template-columns:1fr}}
+.controls label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px}
+details.settings{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px 14px}
+details.settings summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:12px 0 2px;min-height:36px}
+.settings-grid{display:grid;gap:10px;margin-top:8px}
+.settings-grid label{font-size:12px;font-weight:700;color:var(--muted)}
+.settings-grid input{margin-top:4px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;padding:10px 0 0;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.sendbar{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sendbar .btn.primary{flex:1;padding:13px 18px;font-size:15px;border-radius:12px;min-height:48px}
+.status-line{font-size:12.5px;color:var(--muted)}
+
+/* Answer */
+.answer-card{margin-top:18px}
+.answer-empty{border:1.5px dashed var(--line2);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);font-size:14px;background:var(--surface2)}
+.answer-body{display:none}
+.answer-body.show{display:block}
+.answer-text{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.75;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.usage{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.usage span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.history{margin-top:18px}
+.history-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:var(--surface)}
+.history-item h3{margin:0 0 6px;font-size:14px}
+.history-item p{margin:0;font-size:13.5px;color:var(--muted);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.history-item time{font-size:12px;color:var(--muted2)}
+.foot{margin-top:22px;font-size:12.5px;color:var(--muted);line-height:1.6;text-align:center}
+.kbd{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>EXAONE <span>문서 질문</span></h1>
+      <p class="lede">문서를 올리고, 질문을 쓰면 EXAONE이 문서 안에서 근거를 찾아 답합니다. 문서는 매번 바꿀 수 있습니다 — 모델에 저장되지 않고, 질문할 때마다 함께 전송됩니다.</p>
+      <div class="pills">
+        <span class="pill"><span class="dot" id="connDot"></span><span id="connText">API 연결 확인 전</span></span>
+        <span class="pill">모델 · EXAONE-4.5-33B-AWQ</span>
+        <span class="pill">최대 60,000자</span>
+      </div>
+    </div>
+    <aside class="hours" aria-label="서비스 시간">
+      <b>서비스 시간</b>
+      <div class="time">평일 20:00 — 22:00</div>
+      <p>월–금, 밴쿠버 시간 (America/Vancouver)<br>이 시간에만 GPU 인스턴스가 켜집니다. 시작 후 모델 로딩에 5–10분이 걸릴 수 있습니다.</p>
+    </aside>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT: Document -->
+    <section class="card" aria-labelledby="docTitle">
+      <div class="card-head">
+        <div>
+          <h2 id="docTitle">1. 문서 올리기</h2>
+          <p>.txt, .md 파일 또는 직접 붙여넣기 · 최대 60,000자 · 한국어 비중이 높으면 약 30,000 토큰</p>
+        </div>
+        <span class="step">1</span>
+      </div>
+      <div class="card-body">
+        <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="파일 업로드">
+          <strong>파일을 여기로 끌어다 놓거나, 클릭해서 선택하세요</strong>
+          <span>텍스트 문서 1개 · 60,000자 이하</span>
+          <div class="formats">TXT &nbsp;·&nbsp; MD &nbsp;·&nbsp; LOG &nbsp;·&nbsp; CSV &nbsp;·&nbsp; JSON</div>
+        </div>
+        <input type="file" id="fileInput" accept=".txt,.md,.markdown,.log,.csv,.json,.text" hidden>
+        <div class="btn-row">
+          <button class="btn" id="pickBtn" type="button">파일 선택</button>
+          <button class="btn ghost" id="clearDocBtn" type="button">문서 지우기</button>
+          <button class="btn ghost" id="loadSampleBtn" type="button">예시 문서 넣기</button>
+        </div>
+
+        <!-- File info: 글자 수 / 파일 크기 / 추정 토큰 -->
+        <div class="fileinfo" id="fileInfo" aria-live="polite">
+          <div class="fi-top">
+            <div class="fi-icon" id="fiExt">TXT</div>
+            <div style="min-width:0;flex:1">
+              <div class="fi-name" id="fiName">문서 없음</div>
+              <div class="fi-sub" id="fiSub">파일을 올리면 정보가 여기에 표시됩니다</div>
+            </div>
+            <span class="pill" id="fiBadge" style="font-size:11px">대기 중</span>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <label>글자 수</label>
+              <strong id="mChars">0</strong>
+              <small>자 · 공백 포함 · 제한 60,000자</small>
+            </div>
+            <div class="metric">
+              <label>파일 크기</label>
+              <strong id="mSize">0 KB</strong>
+              <small id="mSizeSub">60,000자 기준 · 한글 약 180 KB</small>
+            </div>
+            <div class="metric">
+              <label>추정 토큰 수</label>
+              <strong id="mTokens">0</strong>
+              <small>한국어 많으면 약 2자 / 토큰 · 60,000자 ≈ 최대 약 30,000 토큰</small>
+            </div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-head"><span>컨텍스트 사용량 (60,000자 기준)</span><span id="barLabel">0 / 60,000자</span></div>
+            <div class="bar"><i id="barFill"></i></div>
+          </div>
+        </div>
+
+        <div class="alert error" id="tooBigAlert" role="alert">
+          <strong>문서가 너무 큽니다. 60,000자 이하로 줄여주세요.</strong><br>
+          <span id="tooBigDetail" style="font-size:13px"></span> 이 상태에서는 API로 보내지 않습니다.
+        </div>
+        <div class="alert info" id="nearLimitAlert">
+          <strong>제한에 거의 도달했습니다.</strong> 질문까지 합치면 컨텍스트를 넘을 수 있습니다. 답변 길이를 위해 문서 아래쪽을 조금 줄이는 것을 권장합니다.
+        </div>
+
+        <label class="field-label" for="docText">문서 내용 <span>직접 수정할 수 있습니다 · 수정하면 글자 수와 토큰 수가 다시 계산됩니다</span></label>
+        <textarea id="docText" placeholder="여기에 문서가 표시됩니다. 파일을 올리거나, 텍스트를 직접 붙여넣으세요.&#10;&#10;예: 긴 보고서, 회의록, FOMC 의사록, 실적 자료 등 — 한 번에 최대 60,000자까지 읽을 수 있습니다."></textarea>
+        <p class="hint">토큰 수는 한국어 비중이 높은 경우를 기준으로 <b>약 2자 = 1토큰</b>으로 추정한 값입니다. 그래서 <b>60,000자는 최대 약 30,000 토큰</b>까지 될 수 있습니다. 실제 토크나이저와 조금 다를 수 있어, 제한 근처에서는 여유를 두세요. 글자 수가 <b>60,000자</b>를 넘으면 전송이 차단됩니다.</p>
+      </div>
+    </section>
+
+    <!-- RIGHT: Question + Answer -->
+    <div>
+      <section class="card" aria-labelledby="qTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="qTitle">2. 질문 쓰기</h2>
+            <p>문서에 있는 내용만 근거로 답하도록 요청합니다</p>
+          </div>
+          <span class="step">2</span>
+        </div>
+        <div class="card-body">
+          <label class="field-label" for="question" style="margin-top:0">질문</label>
+          <textarea id="question" placeholder="예: 삼성전자와 마이크론 중 어느 회사의 분기 매출이 더 크게 언급됐는가? 수치를 인용해서 답해줘."></textarea>
+          <div class="examples" aria-label="예시 질문">
+            <button class="chip" type="button" data-q="이 문서를 5줄로 요약해줘. 핵심 수치와 날짜는 그대로 인용해줘.">문서 요약</button>
+            <button class="chip" type="button" data-q="문서에서 가장 중요한 수치 5개를 뽑아서, 각각 출처 문장과 함께 알려줘.">핵심 수치 5개</button>
+            <button class="chip" type="button" data-q="삼성전자와 마이크론 중 어느 회사의 분기 매출이 더 크게 언급됐는가? 그 수치를 인용해서 답해줘.">매출 비교 (니들 테스트)</button>
+            <button class="chip" type="button" data-q="이 문서에 없는 내용은 지어내지 말고, 모르면 모른다고 답해줘. 문서에서 근거가 되는 부분을 인용해줘.">근거 인용해서 답하기</button>
+          </div>
+
+          <div class="controls">
+            <div>
+              <label for="maxTokens">답변 최대 토큰</label>
+              <select id="maxTokens">
+                <option value="512">512 — 짧게</option>
+                <option value="768" selected>768 — 기본</option>
+                <option value="1536">1,536 — 길게</option>
+                <option value="3072">3,072 — 아주 길게</option>
+              </select>
+            </div>
+            <div>
+              <label for="temperature">Temperature</label>
+              <select id="temperature">
+                <option value="0" selected>0.0 — 정확하게 (문서 질문 권장)</option>
+                <option value="0.3">0.3 — 조금 유연하게</option>
+                <option value="0.7">0.7 — 창의적으로</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="settings" id="apiSettings">
+            <summary>API 연결 설정</summary>
+            <div class="settings-grid">
+              <div>
+                <label for="apiBase">API 주소 (Base URL)</label>
+                <input type="url" id="apiBase" value="https://api.larboard.ca/v1" placeholder="https://api.larboard.ca/v1 또는 http://127.0.0.1:8000/v1">
+                <p class="hint" style="margin-top:5px">vLLM OpenAI 호환 주소입니다. 끝에 <span class="kbd">/v1</span>까지 입력하세요. 호출은 <span class="kbd">POST /chat/completions</span>로 갑니다.</p>
+              </div>
+              <div>
+                <label for="apiKey">API 키</label>
+                <input type="password" id="apiKey" placeholder="sk-… (서비스에서 발급받은 키)" autocomplete="off">
+              </div>
+              <div>
+                <label for="modelName">모델</label>
+                <input type="text" id="modelName" value="LGAI-EXAONE/EXAONE-4.5-33B-AWQ">
+              </div>
+              <label class="check">
+                <input type="checkbox" id="streamToggle">
+                <span>스트리밍으로 받기 — 답이 토큰 단위로 실시간으로 표시됩니다</span>
+              </label>
+              <div class="btn-row">
+                <button class="btn small" type="button" id="healthBtn">연결 확인 (/health · /models)</button>
+                <span class="status-line" id="healthResult"></span>
+              </div>
+            </div>
+          </details>
+
+          <div class="alert error" id="sendBlockAlert" role="alert">
+            <strong>문서가 너무 큽니다. 60,000자 이하로 줄여주세요.</strong>
+          </div>
+
+          <div class="sendbar">
+            <button class="btn primary" id="sendBtn" type="button">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="sendLabel">질문 보내기</span>
+            </button>
+            <button class="btn" id="stopBtn" type="button" style="display:none">중단</button>
+          </div>
+          <p class="hint" id="sendHint">문서가 크면 첫 토큰까지 15–20초가 걸릴 수 있습니다. 서비스 시간(평일 20:00–22:00) 밖에는 API가 꺼져 있어 연결 오류가 표시됩니다.</p>
+        </div>
+      </section>
+
+      <section class="card answer-card" aria-labelledby="aTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="aTitle">3. 답 보기</h2>
+            <p id="answerMeta">아직 질문하지 않았습니다</p>
+          </div>
+          <span class="step">3</span>
+        </div>
+        <div class="card-body">
+          <div class="answer-empty" id="answerEmpty">질문을 보내면 EXAONE의 답이 여기에 표시됩니다.<br><span style="font-size:13px">문서 + 질문이 함께 전송되고, 이전 문서는 기억하지 않습니다.</span></div>
+          <div class="answer-body" id="answerBody">
+            <div class="answer-text" id="answerText"></div>
+            <div class="usage" id="usageRow"></div>
+            <div class="btn-row">
+              <button class="btn small" type="button" id="copyAnswerBtn">답 복사</button>
+              <button class="btn small" type="button" id="downloadAnswerBtn">답을 .txt로 저장</button>
+              <span class="status-line" id="copyStatus"></span>
+            </div>
+          </div>
+          <div class="alert error" id="answerError" role="alert"></div>
+        </div>
+      </section>
+
+      <section class="card history" id="historyCard" style="display:none">
+        <div class="card-head"><div><h2>이번 세션의 질문 기록</h2><p>이 탭에서만 유지됩니다 · 새로고침하면 사라집니다</p></div></div>
+        <div class="card-body" id="historyList" style="padding-top:6px"></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">
+    동작 방식: 브라우저가 문서 텍스트를 읽어 <span class="kbd">messages</span>에 넣어 API로 직접 전송합니다. 이 페이지 자체에는 서버가 없어 문서를 저장하지 않습니다.<br>
+    제한: 문서 60,000자 · 한국어 비중이 높으면 약 30,000 토큰 · 추정 기준 약 2자/토큰 (한국어 기준)
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MAX_CHARS = 60000;
+  var MAX_TOKENS = 32768; // 모델 컨텍스트 (Deep 7.8B 32K) — 표시/참고용, 전송 차단은 글자 수 기준
+  var READ_LIMIT_BYTES = 10 * 1024 * 1024; // 파일 읽기 안전 상한 (전송 제한 아님)
+  // 한국어 비중이 높으면 토큰이 많아진다: 약 2자/토큰으로 보수적으로 추정 → 60,000자 ≈ 최대 약 30,000 토큰
+  var CHARS_PER_TOKEN = 2.0;
+  var MAX_BYTES_FOR_60K = 180 * 1024; // 한글 UTF-8 기준 60,000자 ≈ 180KB (표시용)
+
+  var $ = function(id){ return document.getElementById(id); };
+  var dropZone=$("dropZone"), fileInput=$("fileInput"), docText=$("docText"), questionEl=$("question");
+  var fileInfo=$("fileInfo"), fiName=$("fiName"), fiSub=$("fiSub"), fiExt=$("fiExt"), fiBadge=$("fiBadge");
+  var mChars=$("mChars"), mSize=$("mSize"), mSizeSub=$("mSizeSub"), mTokens=$("mTokens");
+  var barFill=$("barFill"), barLabel=$("barLabel");
+  var tooBigAlert=$("tooBigAlert"), tooBigDetail=$("tooBigDetail"), nearLimitAlert=$("nearLimitAlert"), sendBlockAlert=$("sendBlockAlert");
+  var sendBtn=$("sendBtn"), sendLabel=$("sendLabel"), stopBtn=$("stopBtn");
+  var answerEmpty=$("answerEmpty"), answerBody=$("answerBody"), answerText=$("answerText"), answerMeta=$("answerMeta"), usageRow=$("usageRow"), answerError=$("answerError");
+  var connDot=$("connDot"), connText=$("connText");
+
+  var state = { fileName:"", fileBytes:0, fromFile:false, sending:false, controller:null, history:[], fileOverLimit:false };
+
+  function fmtNum(n){ return n.toLocaleString("ko-KR"); }
+  function fmtSize(bytes){
+    if(bytes<=0) return "0 KB";
+    if(bytes<1024) return bytes+" B";
+    if(bytes<1024*1024) return (bytes/1024).toFixed(1).replace(/\.0$/,"")+" KB";
+    return (bytes/(1024*1024)).toFixed(2)+" MB";
+  }
+  function textBytes(str){ try{ return new Blob([str]).size; }catch(e){ return str.length; } }
+  function estimateTokens(chars){ return chars===0?0:Math.ceil(chars/CHARS_PER_TOKEN); }
+
+  function validate(){
+    var chars = docText.value.length;
+    var bytes = textBytes(docText.value);
+    if(state.fromFile && state.fileBytes && docText.value.length===0){
+      bytes = state.fileBytes;
+    }
+    var tokens = estimateTokens(chars);
+    var overChars = chars > MAX_CHARS;
+    // 10MB 초과 파일은 내용을 읽지 않아 docText가 0자이지만, 60,000자를 반드시
+    // 초과하므로 handleFile()이 세운 fileOverLimit 플래그로 초과 상태를 유지한다.
+    // 이 플래그는 60,000자 이하 파일이 선택되거나 문서가 지워질 때만 해제된다.
+    var forcedOver = !!state.fileOverLimit;
+    var tooBig = overChars || forcedOver;
+    var near = !tooBig && chars > MAX_CHARS*0.92;
+
+    // File info visibility
+    if(chars>0 || state.fileName){
+      fileInfo.classList.add("show");
+    } else {
+      fileInfo.classList.remove("show");
+    }
+    fileInfo.classList.toggle("over", tooBig);
+    fiName.textContent = state.fileName || "직접 입력한 문서";
+    fiSub.textContent = forcedOver ? "파일이 너무 커서 내용을 불러오지 않았습니다 · 60,000자 이하 파일을 선택해주세요" : (state.fileName ? "업로드한 파일 · 아래에서 내용을 수정할 수 있습니다" : "붙여넣은 텍스트 · 파일이 아닌 직접 입력입니다");
+    var ext = state.fileName && state.fileName.indexOf(".")>-1 ? state.fileName.split(".").pop().toUpperCase().slice(0,4) : "TEXT";
+    fiExt.textContent = ext || "TXT";
+    fiBadge.textContent = tooBig ? "전송 불가 — 60,000자 초과" : (chars===0 ? "대기 중" : "전송 가능");
+    fiBadge.style.borderColor = tooBig ? "var(--warn-line)" : "";
+    fiBadge.style.color = tooBig ? "var(--warn)" : "";
+
+    if(forcedOver && !overChars){
+      // 내용을 읽지 않은 초과 파일: 글자 수는 0으로 보이면 안 된다.
+      mChars.textContent = "60,000자 초과";
+      mSize.textContent = fmtSize(bytes);
+      mSizeSub.textContent = "파일이 10MB를 초과해 읽지 않았습니다 · 60,000자 제한을 반드시 초과합니다";
+      mTokens.textContent = "30,000 초과";
+      barFill.style.width = "100%";
+      barFill.className = "over";
+      barFill.id="barFill";
+      barLabel.textContent = "파일 "+fmtSize(bytes)+" · 60,000자 제한 초과 (100%)";
+    } else {
+      mChars.textContent = fmtNum(chars)+" / 60,000";
+      mSize.textContent = fmtSize(bytes);
+      mSizeSub.textContent = tooBig ? "60,000자 초과 · "+fmtNum(chars-MAX_CHARS)+"자 초과" : "60,000자 기준 · 남은 글자 "+fmtNum(Math.max(0,MAX_CHARS-chars))+"자 · 한글 60,000자 ≈ 약 180 KB";
+      mTokens.textContent = fmtNum(tokens);
+      var pct = Math.min(100, chars/MAX_CHARS*100);
+      barFill.style.width = pct.toFixed(1)+"%";
+      barFill.className = tooBig ? "over" : (pct>75 ? "mid" : "");
+      barFill.id="barFill";
+      barLabel.textContent = fmtNum(chars)+" / 60,000자 ("+pct.toFixed(1)+"%) · 추정 약 "+fmtNum(tokens)+" 토큰";
+    }
+
+    if(tooBig){
+      if(forcedOver && !overChars){
+        tooBigDetail.textContent = "선택한 파일("+fmtSize(bytes)+")이 10MB를 초과합니다. 60,000자 제한을 반드시 초과하므로 내용을 불러오지 않았습니다. 60,000자 이하의 파일을 선택해주세요.";
+      } else {
+        tooBigDetail.textContent = "현재 "+fmtNum(chars)+"자입니다. 제한 60,000자를 "+fmtNum(chars-MAX_CHARS)+"자 초과했습니다. 추정 토큰은 약 "+fmtNum(tokens)+"개입니다 (한국어 기준 약 2자/토큰).";
+      }
+      tooBigAlert.classList.add("show");
+      sendBlockAlert.classList.add("show");
+    } else {
+      tooBigAlert.classList.remove("show");
+      sendBlockAlert.classList.remove("show");
+    }
+    nearLimitAlert.classList.toggle("show", near);
+    sendBtn.disabled = tooBig || state.sending;
+    return {tooBig:tooBig, chars:chars, bytes:bytes, tokens:tokens, overChars:overChars, forcedOver:forcedOver};
+  }
+
+  function setDoc(text, name, bytes){
+    docText.value = text || "";
+    state.fileName = name || "";
+    state.fileBytes = bytes || 0;
+    state.fromFile = !!name;
+    // 문서 지우기·예시 문서 등 명시적 교체는 초과 파일 상태를 해제한다.
+    // (교체된 텍스트가 60,000자를 넘으면 validate()가 글자 수로 다시 차단한다.)
+    state.fileOverLimit = false;
+    validate();
+  }
+
+  // File handling
+  function handleFile(file){
+    if(!file) return;
+    // 글자 수(60,000자)가 전송 제한이다. 파일은 읽어서 글자 수로 판정하고, 초과하면 전송을 차단한다.
+    state.fileName = file.name;
+    state.fileBytes = file.size;
+    state.fromFile = true;
+    if(file.size > READ_LIMIT_BYTES){
+      // 10MB 초과 파일은 최소 수백만 자라 60,000자를 반드시 초과한다.
+      // 내용을 읽지 않아 docText는 비어 있으므로, 글자 수만 보는 validate()가
+      // 놓치지 않도록 초과 상태를 명시적으로 세운다. 이 상태는 60,000자 이하
+      // 파일이 선택될 때까지 유지된다 (docText를 직접 편집해도 해제되지 않는다).
+      state.fileOverLimit = true;
+      docText.value="";
+      validate();
+      tooBigAlert.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    var reader=new FileReader();
+    reader.onload=function(){
+      var text=String(reader.result||"");
+      docText.value=text;
+      state.fileBytes=file.size;
+      // 이 파일을 실제로 읽었으므로 이전 10MB 초과 상태는 해제한다.
+      // 읽은 내용이 60,000자를 넘으면 validate()가 글자 수 기준으로 계속 차단한다.
+      state.fileOverLimit = false;
+      validate();
+    };
+    reader.onerror=function(){
+      answerError.textContent="파일을 읽지 못했습니다. 텍스트 파일인지 확인해주세요.";
+      answerError.classList.add("show");
+    };
+    reader.readAsText(file);
+  }
+
+  dropZone.addEventListener("click", function(){ fileInput.click(); });
+  dropZone.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fileInput.click(); }});
+  $("pickBtn").addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(){ handleFile(fileInput.files[0]); fileInput.value=""; });
+  ["dragenter","dragover"].forEach(function(ev){ dropZone.addEventListener(ev, function(e){ e.preventDefault(); dropZone.classList.add("drag"); }); });
+  ["dragleave","drop"].forEach(function(ev){ dropZone.addEventListener(ev, function(e){ e.preventDefault(); dropZone.classList.remove("drag"); }); });
+  dropZone.addEventListener("drop", function(e){ var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; handleFile(f); });
+
+  docText.addEventListener("input", function(){
+    // If user edits, byte size should follow text; keep filename but mark edited
+    // 주의: 여기서 fileOverLimit를 해제하지 않는다 — 10MB 초과 상태는
+    // 60,000자 이하 파일이 선택될 때까지 유지되어야 한다.
+    validate();
+  });
+  $("clearDocBtn").addEventListener("click", function(){ setDoc("","",0); answerError.classList.remove("show"); });
+  $("loadSampleBtn").addEventListener("click", function(){
+    var sample = [
+      "[예시 문서 — 삼성전자·마이크론 실적 발췌]",
+      "",
+      "삼성전자의 분기 매출은 79조 1,200억 원으로 언급됐다. 같은 기간 마이크론의 분기 매출은 87억 1,000만 달러($8.71B)였다.",
+      "",
+      "이 문서는 화면 동작을 확인하기 위한 짧은 예시입니다. 실제 테스트에는 진짜 문서 파일(예: context-32k-60k.txt, 60,000자 이하)을 올려주세요. 예시 문서를 지우고 파일을 올리면 됩니다."
+    ].join("\n");
+    setDoc(sample, "예시-문서.txt", textBytes(sample));
+  });
+
+  // Example chips
+  document.querySelectorAll(".chip").forEach(function(ch){
+    ch.addEventListener("click", function(){ questionEl.value=ch.getAttribute("data-q")||""; questionEl.focus(); });
+  });
+
+  function normalizeBase(raw){
+    var b=(raw||"").trim().replace(/\/+$/,"");
+    return b;
+  }
+  function setConn(status, text){
+    connDot.className="dot"+(status==="live"?" live":status==="off"?" off":"");
+    connText.textContent=text;
+  }
+
+  $("healthBtn").addEventListener("click", function(){
+    var base=normalizeBase($("apiBase").value);
+    var key=$("apiKey").value.trim();
+    var hr=$("healthResult"); hr.textContent="확인 중…"; setConn("","연결 확인 중…");
+    var headers={}; if(key) headers["Authorization"]="Bearer "+key;
+    // Try /models (OpenAI-compatible) — strip /v1 for /health attempt in parallel fashion sequentially
+    fetch(base+"/models",{headers:headers}).then(function(r){
+      if(r.ok){ hr.textContent="연결됨 — 모델 목록 응답 OK"; setConn("live","API 연결됨"); return r.json().then(function(j){ if(j&&j.data&&j.data[0]&&j.data[0].id){ hr.textContent="연결됨 — "+j.data[0].id; } }); }
+      throw new Error("models "+r.status);
+    }).catch(function(){
+      // fallback: health at origin
+      var origin=base.replace(/\/v1$/,"");
+      return fetch(origin+"/health").then(function(r){
+        if(r.ok){ hr.textContent="연결됨 — /health 200"; setConn("live","API 연결됨"); }
+        else { hr.textContent="응답 없음 — 서비스 시간인지, 주소를 확인하세요"; setConn("off","API 연결 안 됨"); }
+      }).catch(function(){ hr.textContent="연결 실패 — 서비스 시간 밖이거나 주소/CORS 문제일 수 있습니다"; setConn("off","API 연결 안 됨"); });
+    });
+  });
+
+  function showError(msg){
+    answerError.textContent=msg; answerError.classList.add("show");
+    answerEmpty.style.display="none";
+  }
+  function clearError(){ answerError.classList.remove("show"); answerError.textContent=""; }
+
+  function buildPrompt(doc, q){
+    if(doc && doc.trim()){
+      return doc+"\n\n---\n\n위 문서를 근거로 다음 질문에 답해줘. 문서에 없는 내용은 지어내지 말고, 근거가 되는 수치는 인용해줘.\n\n질문: "+q;
+    }
+    return q;
+  }
+
+  function setSending(on){
+    state.sending=on;
+    sendBtn.classList.toggle("loading", on);
+    sendLabel.textContent= on ? "답을 기다리는 중…" : "질문 보내기";
+    stopBtn.style.display= on ? "" : "none";
+    validate();
+  }
+
+  stopBtn.addEventListener("click", function(){ if(state.controller){ state.controller.abort(); } });
+
+  sendBtn.addEventListener("click", function(){
+    clearError();
+    var v=validate();
+    // HARD BLOCK per spec: do not call API when too big
+    if(v.tooBig){
+      sendBlockAlert.classList.add("show");
+      tooBigAlert.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    var q=questionEl.value.trim();
+    if(!q){ showError("질문을 입력해주세요. 예: \"삼성전자와 마이크론 중 어느 회사의 분기 매출이 더 크게 언급됐는가?\""); questionEl.focus(); return; }
+    var base=normalizeBase($("apiBase").value);
+    if(!base){ showError("API 주소를 입력해주세요. API 연결 설정에서 Base URL을 확인하세요."); $("apiSettings").open=true; return; }
+    var key=$("apiKey").value.trim();
+    var model=$("modelName").value.trim()||"LGAI-EXAONE/EXAONE-4.5-33B-AWQ";
+    var maxTok=parseInt($("maxTokens").value,10)||768;
+    var temp=parseFloat($("temperature").value)||0;
+    var stream=$("streamToggle").checked;
+    var doc=docText.value;
+    var content=buildPrompt(doc,q);
+    var started=Date.now();
+
+    answerEmpty.style.display="none";
+    answerBody.classList.add("show");
+    answerText.textContent= stream ? "" : "답을 기다리는 중입니다… 문서가 크면 첫 토큰까지 15–20초가 걸릴 수 있습니다.";
+    usageRow.innerHTML="";
+    answerMeta.textContent="전송 중 · 문서 "+fmtNum(v.chars)+"자 · 약 "+fmtNum(v.tokens)+" 토큰(추정) + 질문";
+    setSending(true);
+    setConn("","요청 전송 중…");
+
+    var controller=new AbortController(); state.controller=controller;
+    var headers={"Content-Type":"application/json"}; if(key) headers["Authorization"]="Bearer "+key;
+    var payload={model:model, messages:[{role:"user", content:content}], temperature:temp, max_tokens:maxTok, stream:stream};
+
+    fetch(base+"/chat/completions",{method:"POST", headers:headers, body:JSON.stringify(payload), signal:controller.signal}).then(function(res){
+      if(!res.ok){
+        return res.text().then(function(t){ throw new Error("HTTP "+res.status+(t? " — "+t.slice(0,400):"")); });
+      }
+      if(stream && res.body && res.body.getReader){
+        var reader=res.body.getReader(); var decoder=new TextDecoder(); var buf=""; var full="";
+        answerText.textContent="";
+        function pump(){
+          return reader.read().then(function(chunk){
+            if(chunk.done){ finish(full,null); return; }
+            buf+=decoder.decode(chunk.value,{stream:true});
+            var lines=buf.split("\n"); buf=lines.pop()||"";
+            lines.forEach(function(line){
+              line=line.trim(); if(!line.startsWith("data:")) return;
+              var data=line.slice(5).trim(); if(data==="[DONE]") return;
+              try{ var j=JSON.parse(data); var d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content; if(d){ full+=d; answerText.textContent=full; } }catch(e){}
+            });
+            return pump();
+          });
+        }
+        return pump();
+      } else {
+        return res.json().then(function(j){
+          var txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"(빈 응답)";
+          finish(txt, j.usage);
+        });
+      }
+      function finish(txt, usage){
+        var elapsed=((Date.now()-started)/1000).toFixed(1);
+        answerText.textContent=txt;
+        answerMeta.textContent="완료 · "+elapsed+"초 · "+new Date().toLocaleTimeString("ko-KR");
+        setConn("live","API 연결됨 · 마지막 요청 완료");
+        usageRow.innerHTML="";
+        var items=[];
+        if(usage){ items.push("입력 "+fmtNum(usage.prompt_tokens||0)+" 토큰"); items.push("출력 "+fmtNum(usage.completion_tokens||0)+" 토큰"); items.push("합계 "+fmtNum(usage.total_tokens||0)+" 토큰"); }
+        items.push("소요 "+elapsed+"초"); items.push("문서 "+fmtNum(v.chars)+"자 · 추정 "+fmtNum(v.tokens)+" 토큰");
+        items.forEach(function(t){ var s=document.createElement("span"); s.textContent=t; usageRow.appendChild(s); });
+        state.history.unshift({q:q, a:txt, time:new Date().toLocaleTimeString("ko-KR")});
+        renderHistory();
+        setSending(false); state.controller=null;
+      }
+    }).catch(function(err){
+      setSending(false); state.controller=null;
+      if(err && err.name==="AbortError"){ answerText.textContent="(요청을 중단했습니다)"; answerMeta.textContent="중단됨"; setConn("","요청 중단됨"); return; }
+      setConn("off","API 연결 안 됨");
+      var msg="API 호출에 실패했습니다: "+(err&&err.message?err.message:err);
+      msg+="\n\n확인할 것: ① 지금이 서비스 시간(평일 20:00–22:00 밴쿠버)인지 ② API 주소와 키가 맞는지 ③ 서버에서 CORS가 허용됐는지. 로컬 테스트라면 http://127.0.0.1:8000/v1 로 바꿔보세요.";
+      showError(msg);
+      answerBody.classList.remove("show");
+      answerEmpty.style.display="";
+      answerMeta.textContent="호출 실패";
+    });
+  });
+
+  function renderHistory(){
+    var card=$("historyCard"), list=$("historyList");
+    if(!state.history.length){ card.style.display="none"; return; }
+    card.style.display=""; list.innerHTML="";
+    state.history.slice(0,10).forEach(function(h){
+      var d=document.createElement("div"); d.className="history-item";
+      var title=document.createElement("h3"); title.textContent=h.q;
+      var time=document.createElement("time"); time.textContent=h.time+" · ";
+      var p=document.createElement("p"); p.textContent=h.a;
+      d.appendChild(title); var meta=document.createElement("div"); meta.appendChild(time); d.appendChild(meta); d.appendChild(p);
+      list.appendChild(d);
+    });
+  }
+
+  $("copyAnswerBtn").addEventListener("click", function(){
+    var t=answerText.textContent||"";
+    if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ $("copyStatus").textContent="복사했습니다"; setTimeout(function(){$("copyStatus").textContent="";},2000); }); }
+  });
+  $("downloadAnswerBtn").addEventListener("click", function(){
+    var blob=new Blob([answerText.textContent||""],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="exaone-answer.txt"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  });
+
+  validate();
+})();
+</script>
+</body>
 </html>
