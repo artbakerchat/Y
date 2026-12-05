@@ -20,10 +20,9 @@ const CONTENT_TYPES = {
 };
 
 const HTML_ROUTES = {
-  '/': 'board.html',
+  '/': 'index.html',
   '/bee': 'index.html',
   '/board': 'board.html',
-  '/exaone': 'index.html',
 };
 
 const LEGACY_HTML_ASSETS = {
