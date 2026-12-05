@@ -22,6 +22,7 @@ const CONTENT_TYPES = {
 const HTML_ROUTES = {
   '/': 'index.html',
   '/bee': 'index.html',
+  '/board': 'board.html',
 };
 
 const LEGACY_HTML_ASSETS = {
@@ -1065,6 +1066,57 @@ async function serveAsset(request, env) {
   return new Response(object.body, { headers });
 }
 
+// ---------------------------------------------------------------------------
+// BOARD: a simple public chat board. Anyone can post, no login.
+// Only the newest BOARD_MAX_MESSAGES are kept; older ones are deleted
+// as new ones arrive (they scroll up and disappear).
+// Storage is the already-bound R2 bucket (board/board.json).
+// ---------------------------------------------------------------------------
+const BOARD_KEY = 'board/board.json';
+const BOARD_MAX_MESSAGES = 50;
+const BOARD_MAX_CHARS = 200;
+
+async function loadBoard(bucket) {
+  try {
+    const object = await bucket.get(BOARD_KEY);
+    if (!object) return [];
+    const data = await object.json();
+    return Array.isArray(data.messages) ? data.messages.filter((m) => m && typeof m.text === 'string' && typeof m.at === 'string').slice(-BOARD_MAX_MESSAGES) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function boardFromRequest(request, env) {
+  if (!env.ASSETS) return json({ error: 'Board storage is not configured.' }, 503);
+  if (request.method === 'GET') {
+    return json({ messages: await loadBoard(env.ASSETS), max: BOARD_MAX_MESSAGES });
+  }
+  if (request.method === 'POST') {
+    // Reuse the existing per-IP rate limiter: 20 posts per minute per IP.
+    if (env.REDIRECT_RATE_LIMITER) {
+      const clientIp = request.headers.get('cf-connecting-ip') || 'unknown';
+      const { success } = await env.REDIRECT_RATE_LIMITER.limit({ key: `board:${clientIp}` });
+      if (!success) return json({ error: '너무 빨리 올리고 있어요. 잠시 후에 다시 올려주세요.' }, 429);
+    }
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: 'Request body must be valid JSON.' }, 400);
+    }
+    const text = typeof body?.text === 'string' ? body.text.trim() : '';
+    if (!text) return json({ error: '글을 입력하세요.' }, 400);
+    if (text.length > BOARD_MAX_CHARS) return json({ error: `글은 최대 ${BOARD_MAX_CHARS}자까지예요.` }, 413);
+    const messages = await loadBoard(env.ASSETS);
+    messages.push({ id: crypto.randomUUID(), text, at: new Date().toISOString() });
+    const kept = messages.slice(-BOARD_MAX_MESSAGES);
+    await env.ASSETS.put(BOARD_KEY, JSON.stringify({ messages: kept }), { httpMetadata: { contentType: 'application/json' } });
+    return json({ ok: true, messages: kept });
+  }
+  return json({ error: 'Method not allowed.' }, 405);
+}
+
 export default {
   async scheduled(controller, env) {
     await purgeExpiredState(env.ASSETS);
@@ -1080,6 +1132,7 @@ export default {
         const requestsEnabled = env.MODEL_REQUESTS_ENABLED === 'true' || runtimeConfigured;
         return json({ ok: true, available: requestsEnabled && credentialsConfigured, region: env.AWS_REGION || 'ca-central-1', model: env.BEDROCK_MODEL_ID || 'ca.amazon.nova-lite-v1:0', agents: listAgentProfiles() });
       }
+      if (url.pathname === '/api/board' && (request.method === 'GET' || request.method === 'POST')) return boardFromRequest(request, env);
       if (url.pathname === '/api/agents' && request.method === 'GET') return json(listAgentProfiles());
       if (url.pathname === '/api/feedback/export' && request.method === 'GET') return exportFeedback(request, env);
       if (url.pathname === '/api/sports/evidence' && request.method === 'POST') return sportsEvidenceFromRequest(request, env);
