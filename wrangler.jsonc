@@ -49,6 +49,18 @@
     {
       "pattern": "moana.larboard.ca",
       "custom_domain": true
+    },
+    {
+      "pattern": "mine.larboard.ca",
+      "custom_domain": true
+    },
+    {
+      "pattern": "micron.larboard.ca",
+      "custom_domain": true
+    },
+    {
+      "pattern": "dive.larboard.ca",
+      "custom_domain": true
     }
   ]
 }

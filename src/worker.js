@@ -19,6 +19,13 @@ const CONTENT_TYPES = {
   '.json': 'application/json; charset=utf-8',
 };
 
+const HOST_PAGES = {
+  'moana.larboard.ca': 'moana.html',
+  'dive.larboard.ca': 'dive.html',
+  'mine.larboard.ca': 'mine.html',
+  'micron.larboard.ca': 'micron.html',
+};
+
 const HTML_ROUTES = {
   '/': 'board.html',
   '/bee': 'index.html',
@@ -1039,15 +1046,15 @@ async function serveAsset(request, env) {
   if (LEGACY_HTML_ASSETS[originalPathname] && !await allowLegacyAlias(request, env)) {
     return new Response('Too many legacy URL requests. Please try again in a minute.', { status: 429, headers: { 'cache-control': 'no-store', 'retry-after': String(REDIRECT_RATE_PERIOD_SECONDS) } });
   }
-  if (CANONICAL_HTML_ROUTES[originalPathname] && url.hostname !== 'moana.larboard.ca') {
+  if (CANONICAL_HTML_ROUTES[originalPathname] && !HOST_PAGES[url.hostname]) {
     return new Response(null, { status: 301, headers: {
       location: `${url.origin}${CANONICAL_HTML_ROUTES[originalPathname]}${url.search}`,
       'cache-control': 'no-store, no-cache, must-revalidate',
     } });
   }
-  const isMoanaHost = url.hostname === 'moana.larboard.ca';
-  const key = (isMoanaHost && (originalPathname === '/' || originalPathname === '/index.html')
-    ? 'moana.html'
+  const hostPage = HOST_PAGES[url.hostname];
+  const key = (hostPage && (originalPathname === '/' || originalPathname === '/index.html')
+    ? hostPage
     : HTML_ROUTES[originalPathname] || LEGACY_HTML_ASSETS[originalPathname] || originalPathname.slice(1));
   if (!key || !/^\/[a-zA-Z0-9._/-]+$/.test(`/${key}`) || key.includes('..')) return new Response('Not found.', { status: 404 });
   const object = await env.ASSETS.get(key);
