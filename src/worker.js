@@ -1039,13 +1039,16 @@ async function serveAsset(request, env) {
   if (LEGACY_HTML_ASSETS[originalPathname] && !await allowLegacyAlias(request, env)) {
     return new Response('Too many legacy URL requests. Please try again in a minute.', { status: 429, headers: { 'cache-control': 'no-store', 'retry-after': String(REDIRECT_RATE_PERIOD_SECONDS) } });
   }
-  if (CANONICAL_HTML_ROUTES[originalPathname]) {
+  if (CANONICAL_HTML_ROUTES[originalPathname] && url.hostname !== 'moana.larboard.ca') {
     return new Response(null, { status: 301, headers: {
       location: `${url.origin}${CANONICAL_HTML_ROUTES[originalPathname]}${url.search}`,
       'cache-control': 'no-store, no-cache, must-revalidate',
     } });
   }
-  const key = HTML_ROUTES[originalPathname] || LEGACY_HTML_ASSETS[originalPathname] || originalPathname.slice(1);
+  const isMoanaHost = url.hostname === 'moana.larboard.ca';
+  const key = (isMoanaHost && (originalPathname === '/' || originalPathname === '/index.html')
+    ? 'moana.html'
+    : HTML_ROUTES[originalPathname] || LEGACY_HTML_ASSETS[originalPathname] || originalPathname.slice(1));
   if (!key || !/^\/[a-zA-Z0-9._/-]+$/.test(`/${key}`) || key.includes('..')) return new Response('Not found.', { status: 404 });
   const object = await env.ASSETS.get(key);
   if (!object) return new Response('Not found.', { status: 404 });

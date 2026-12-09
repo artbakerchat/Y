@@ -45,6 +45,10 @@
     {
       "pattern": "larboard.ca",
       "custom_domain": true
+    },
+    {
+      "pattern": "moana.larboard.ca",
+      "custom_domain": true
     }
   ]
 }
